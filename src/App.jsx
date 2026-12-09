@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import SkyCanvas from "./components/SkyCanvas";
 import { initAudio } from "./lib/sound";
 import "./App.css";
+import { GESTURE_EMOJI } from "./lib/gesture";
 
 const API = import.meta.env.DEV ? "http://localhost:5000" : "";
 
@@ -20,7 +21,7 @@ export default function App() {
 
   const handleNew = async (c) => {
     setConstellations((prev) => [...prev, c]);
-    setLatest({ name: "Naming the stars...", myth: "" });
+    setLatest({ name: "Naming the stars...", myth: "", gesture: c.gesture, score: c.score });
     try {
       const res = await fetch(`${API}/api/myth`, {
         method: "POST",
@@ -29,9 +30,9 @@ export default function App() {
       });
       const { name, myth } = await res.json();
       setConstellations((prev) => prev.map((x) => (x === c ? { ...x, name, myth } : x)));
-      setLatest({ name, myth });
+      setLatest({ name, myth, gesture: c.gesture, score: c.score });
     } catch {
-      setLatest({ name: "The stars are silent", myth: "Is the server running?" });
+      setLatest({ name: "The stars are silent", myth: "Is the server running?", gesture: c.gesture });
     }
   };
 
@@ -66,8 +67,16 @@ export default function App() {
         </button>
         <button onClick={savePng}>📸 Save sky</button>
       </div>
-      {latest && (
+           {latest && (
         <div className="card">
+          {latest.gesture && (
+            <div className="badge">
+              {GESTURE_EMOJI[latest.gesture]} {latest.gesture}
+              {latest.gesture !== "freeform" && latest.score
+                ? ` · ${Math.round(latest.score * 100)}% match`
+                : ""}
+            </div>
+          )}
           <h2>{latest.name}</h2>
           <p>{latest.myth}</p>
         </div>

@@ -2,11 +2,13 @@ import { useEffect, useRef } from "react";
 import { useHandTracking } from "../hooks/useHandTracking";
 import { strokeToStars, describeShape } from "../lib/constellation";
 import { chime } from "../lib/sound";
+import { recognize } from "../lib/gesture";
 
 export default function SkyCanvas({ constellations, onNewConstellation, stitch }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const stroke = useRef([]);
+  const trace = useRef([]);
   const cursor = useRef(null);
   const comets = useRef([]);
   const all = useRef(constellations);
@@ -23,18 +25,36 @@ export default function SkyCanvas({ constellations, onNewConstellation, stitch }
     });
   };
 
-  useHandTracking(videoRef, (hand) => {
+    useHandTracking(videoRef, (hand) => {
     cursor.current = hand;
+      if (hand) {
+        trace.current.push({ x: hand.x, y: hand.y });
+        if (trace.current.length > 24) trace.current.shift();
+      } else {
+        trace.current = [];
+      }
+
     if (hand?.pinching) {
       stroke.current.push({ x: hand.x, y: hand.y });
     } else if (stroke.current.length) {
+      const canvas = canvasRef.current;
+      const raw = stroke.current.map((p) => ({
+        x: p.x * canvas.width,
+        y: p.y * canvas.height,
+      }));
       const stars = strokeToStars(stroke.current);
       stroke.current = [];
       if (stars) {
-        stars.forEach((s, i) => chime(s.y, i * 0.15)); // play the constellation like a melody
-        const canvas = canvasRef.current;
+        const g = recognize(raw);
+        console.log("Gesture:", g.name, g.score.toFixed(2)); // handy for tuning
+        stars.forEach((s, i) => chime(s.y, i * 0.15));
         spawnComet(canvas.width, canvas.height);
-        onNewConstellation({ stars, shape: describeShape(stars) });
+        onNewConstellation({
+          stars,
+          shape: describeShape(stars),
+          gesture: g.name,
+          score: g.score,
+        });
       }
     }
   });
@@ -129,13 +149,36 @@ export default function SkyCanvas({ constellations, onNewConstellation, stitch }
         ctx.stroke();
       }
 
-      // fingertip cursor
+      // fingertip trace
       const cur = cursor.current;
-      if (cur) {
-        ctx.fillStyle = cur.pinching ? "#ffd98a" : "rgba(255,255,255,0.5)";
+      const trail = trace.current;
+      if (trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = cur?.pinching ? "#ffd98a" : "#71e7ff";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 16;
         ctx.beginPath();
-        ctx.arc(cur.x * W, cur.y * H, cur.pinching ? 8 : 5, 0, 7);
+        trail.forEach((p, i) =>
+          i ? ctx.lineTo(p.x * W, p.y * H) : ctx.moveTo(p.x * W, p.y * H)
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (cur) {
+        ctx.fillStyle = cur.pinching ? "#ffd98a" : "#71e7ff";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(cur.x * W, cur.y * H, cur.pinching ? 12 : 10, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
       }
       raf = requestAnimationFrame(draw);
     };

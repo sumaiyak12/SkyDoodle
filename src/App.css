@@ -1,0 +1,25 @@
+body { margin: 0; background: #050819; overflow: hidden; font-family: Georgia, serif; }
+.cam { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
+       transform: scaleX(-1); opacity: 0.12; }
+.sky { position: fixed; inset: 0; }
+.hint { position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+        color: #9fb3ff; font-size: 14px; }
+.card { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+        max-width: 480px; padding: 16px 22px; border-radius: 14px;
+        background: rgba(20, 28, 70, 0.75); backdrop-filter: blur(8px);
+        color: #e6ecff; border: 1px solid rgba(150,180,255,0.3); }
+.card h2 { margin: 0 0 6px; color: #ffd98a; }
+.card p { margin: 0; line-height: 1.5; }
+
+.tools { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; }
+.tools button, .start button {
+  background: rgba(20, 28, 70, 0.75); color: #e6ecff; cursor: pointer;
+  border: 1px solid rgba(150,180,255,0.35); border-radius: 999px;
+  padding: 8px 16px; font-family: Georgia, serif; font-size: 14px;
+}
+.tools button:hover, .start button:hover { background: rgba(60, 80, 160, 0.8); }
+.start { height: 100vh; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; gap: 8px; color: #e6ecff; text-align: center; }
+.start h1 { color: #ffd98a; margin: 0; font-size: 44px; }
+.start p { margin: 0 0 16px; color: #9fb3ff; }
+.start button { font-size: 18px; padding: 12px 32px; }

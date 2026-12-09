@@ -3,7 +3,7 @@ import SkyCanvas from "./components/SkyCanvas";
 import { initAudio } from "./lib/sound";
 import "./App.css";
 
-const API = "http://localhost:5000";
+const API = import.meta.env.DEV ? "http://localhost:5000" : "";
 
 export default function App() {
   const [started, setStarted] = useState(false);

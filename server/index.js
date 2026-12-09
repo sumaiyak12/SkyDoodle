@@ -4,7 +4,9 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import Anthropic from "@anthropic-ai/sdk";
 
-dotenv.config({ path: "server/.env" });
+if (process.env.VERCEL !== "1") {
+  dotenv.config({ path: "server/.env" });
+}
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -71,4 +73,9 @@ if (process.env.MONGO_URI) {
     .then(() => console.log("Mongo connected"))
     .catch(() => console.log("Mongo unavailable; using in-memory mode"));
 }
-app.listen(5000, () => console.log("Server on :5000"));
+
+if (process.env.VERCEL !== "1") {
+  app.listen(5000, () => console.log("Server on :5000"));
+}
+
+export default app;
